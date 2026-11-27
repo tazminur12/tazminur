@@ -2,14 +2,12 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import SectionHeading from "../../components/SectionHeading";
-import TiltCard from "../../components/motion/TiltCard";
+import PortfolioPageHeading from "../../components/PortfolioPageHeading";
 import MagneticButton from "../../components/motion/MagneticButton";
 import {
   HiChevronLeft,
   HiChevronRight,
   HiStar,
-  HiSparkles,
   HiBadgeCheck,
 } from "react-icons/hi";
 import { FaQuoteLeft } from "react-icons/fa";
@@ -75,36 +73,23 @@ export default function TestimonialsPage() {
   return (
     <section
       id="testimonials"
-      className="relative min-h-screen px-4 pt-8 pb-24 sm:py-28 antigravity-bg"
+      className="portfolio-inner-page"
     >
-      {/* Background Multi-Orb Glow */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="h-[550px] w-[550px] rounded-full bg-linear-to-tr from-cyan-500/10 via-purple-600/10 to-emerald-500/10 blur-[140px] animate-pulse-nebula" />
-      </div>
 
-      <div className="relative z-10 mx-auto max-w-5xl">
+      <div className="portfolio-frame">
         {/* Header Section */}
-        <div className="text-center mb-14 sm:mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-950/20 px-3.5 py-1.5 text-xs font-mono text-cyan-300 mb-4 backdrop-blur-md"
-          >
-            <HiSparkles className="text-cyan-400" />
-            <span>ENDORSEMENTS & TELEMETRY</span>
-          </motion.div>
-
-          <SectionHeading
-            title="Client Testimonials & Feedback"
-            subtitle="Verified reviews and impressions from engineering leaders, startup founders, and global collaborators."
+        <div className="portfolio-inner-header">
+          <PortfolioPageHeading
+            title="Client"
+            accent="testimonials."
+            description="Verified reviews and impressions from engineering leaders, startup founders, and global collaborators."
           />
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-32 text-cyan-400">
+          <div className="flex flex-col items-center justify-center py-32 text-[var(--accent)]">
             <LuLoader className="h-8 w-8 animate-spin mb-3" />
-            <span className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+            <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
               Loading Verified Reviews...
             </span>
           </div>
@@ -114,8 +99,8 @@ export default function TestimonialsPage() {
             animate={{ opacity: 1 }}
             className="flex flex-col items-center justify-center py-32 text-center"
           >
-            <LuUsers className="mb-4 h-14 w-14 text-zinc-600" />
-            <p className="text-sm font-mono text-zinc-400">
+            <LuUsers className="mb-4 h-14 w-14 text-[var(--muted)]" />
+            <p className="text-sm font-mono text-[var(--muted)]">
               No published testimonials found in the ledger.
             </p>
           </motion.div>
@@ -137,7 +122,7 @@ export default function TestimonialsPage() {
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
-                    <TiltCard className="p-8 sm:p-12 aurora-border">
+                    <div className="portfolio-panel group p-8 sm:p-12">
                       <div className="flex flex-col gap-6 sm:gap-8">
                         {/* Rating Stars + Holographic Quote */}
                         <div className="flex items-center justify-between">
@@ -147,46 +132,46 @@ export default function TestimonialsPage() {
                                 key={i}
                                 className={`h-5 w-5 ${
                                   i < testimonials[current].rating
-                                    ? "text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-                                    : "text-zinc-700"
+                                    ? "text-[var(--accent)]"
+                                    : "text-[var(--muted)]"
                                 }`}
                               />
                             ))}
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-mono text-emerald-300">
-                              <HiBadgeCheck size={14} className="text-emerald-400" />
+                            <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-none bg-[var(--wash)] border border-[var(--line)] text-[11px] font-mono text-[var(--accent)]">
+                              <HiBadgeCheck size={14} className="text-[var(--accent)]" />
                               VERIFIED PARTNER
                             </span>
-                            <FaQuoteLeft className="h-8 w-8 text-cyan-400/20" />
+                            <FaQuoteLeft className="h-8 w-8 text-[var(--accent)]" />
                           </div>
                         </div>
 
                         {/* Quote Content */}
-                        <p className="text-lg sm:text-2xl font-medium leading-relaxed text-zinc-200 italic">
+                        <p className="portfolio-quote-copy text-lg sm:text-2xl leading-relaxed">
                           &ldquo;{testimonials[current].content}&rdquo;
                         </p>
 
                         {/* Author Profile */}
-                        <div className="flex items-center gap-4 pt-6 border-t border-white/8">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-400 via-teal-500 to-purple-600 text-base font-black text-white shadow-lg shadow-cyan-500/25">
+                        <div className="flex items-center gap-4 pt-6 border-t border-[var(--line)]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none portfolio-icon text-base font-black text-[var(--ink)]">
                             {testimonials[current].name.charAt(0)}
                           </div>
                           <div>
-                            <div className="text-base font-bold text-white flex items-center gap-2">
+                            <div className="text-base font-bold text-[var(--ink)] flex items-center gap-2">
                               <span>{testimonials[current].name}</span>
-                              <span className="sm:hidden text-emerald-400">
+                              <span className="sm:hidden text-[var(--accent)]">
                                 <HiBadgeCheck size={14} />
                               </span>
                             </div>
-                            <div className="text-xs font-mono text-cyan-400">
+                            <div className="text-xs font-mono text-[var(--accent)]">
                               {testimonials[current].role || "Client Collaborator"}
                             </div>
                           </div>
                         </div>
                       </div>
-                    </TiltCard>
+                    </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -197,7 +182,7 @@ export default function TestimonialsPage() {
                   <MagneticButton intensity={0.3}>
                     <button
                       onClick={() => paginate(-1)}
-                      className="glass-panel flex h-11 w-11 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:border-cyan-400/40 transition-all cursor-pointer"
+                      className="portfolio-control flex h-11 w-11 items-center justify-center rounded-none text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line)] transition-all cursor-pointer"
                       aria-label="Previous testimonial"
                     >
                       <HiChevronLeft size={20} />
@@ -217,13 +202,11 @@ export default function TestimonialsPage() {
                         aria-label={`Go to review ${i + 1}`}
                       >
                         <motion.div
-                          className="h-1.5 rounded-full"
+                          className="h-1.5 rounded-none"
                           animate={{
                             width: i === current ? 32 : 8,
                             backgroundColor:
-                              i === current ? "#06b6d4" : "rgba(255,255,255,0.2)",
-                            boxShadow:
-                              i === current ? "0 0 10px #06b6d4" : "none",
+                              i === current ? "var(--accent)" : "var(--line)",
                           }}
                           transition={{ duration: 0.3 }}
                         />
@@ -234,7 +217,7 @@ export default function TestimonialsPage() {
                   <MagneticButton intensity={0.3}>
                     <button
                       onClick={() => paginate(1)}
-                      className="glass-panel flex h-11 w-11 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:border-cyan-400/40 transition-all cursor-pointer"
+                      className="portfolio-control flex h-11 w-11 items-center justify-center rounded-none text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line)] transition-all cursor-pointer"
                       aria-label="Next testimonial"
                     >
                       <HiChevronRight size={20} />
@@ -248,48 +231,48 @@ export default function TestimonialsPage() {
             {testimonials.length > 1 && (
               <div className="mt-20">
                 <div className="text-center mb-8">
-                  <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
+                  <span className="text-xs font-mono text-[var(--muted)] uppercase tracking-widest">
                     ARCHIVE // ALL REVIEWS
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {testimonials.map((item, idx) => (
-                    <TiltCard key={item._id} className="p-6 h-full flex flex-col justify-between">
+                    <div key={item._id} className="portfolio-panel group p-6 h-full flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex gap-1">
                             {Array.from({ length: item.rating }).map((_, starIdx) => (
                               <HiStar
                                 key={starIdx}
-                                className="h-4 w-4 text-amber-400"
+                                className="h-4 w-4 text-[var(--accent)]"
                               />
                             ))}
                           </div>
-                          <span className="text-[10px] font-mono text-zinc-500">
+                          <span className="text-[10px] font-mono text-[var(--muted)]">
                             0{idx + 1} {"//"}
                           </span>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed italic mb-5">
+                        <p className="portfolio-quote-copy text-base leading-relaxed mb-5">
                           &ldquo;{item.content}&rdquo;
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-3 pt-3 border-t border-white/6">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white">
+                      <div className="flex items-center gap-3 pt-3 border-t border-[var(--line)]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-[var(--wash)] border border-[var(--line)] text-xs font-bold text-[var(--ink)]">
                           {item.name.charAt(0)}
                         </div>
                         <div>
-                          <div className="text-xs font-bold text-white">
+                          <div className="text-xs font-bold text-[var(--ink)]">
                             {item.name}
                           </div>
-                          <div className="text-[10px] font-mono text-cyan-400">
+                          <div className="text-[10px] font-mono text-[var(--accent)]">
                             {item.role || "Client"}
                           </div>
                         </div>
                       </div>
-                    </TiltCard>
+                    </div>
                   ))}
                 </div>
               </div>

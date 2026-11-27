@@ -27,7 +27,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
-* {
+html:not(:has(.portfolio)) * {
   scroll-behavior: smooth;
 }
 

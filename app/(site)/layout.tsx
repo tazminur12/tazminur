@@ -1,23 +1,18 @@
-import type { Metadata } from "next";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import PortfolioHeader from "../components/PortfolioHeader";
+import PortfolioFooter from "../components/PortfolioFooter";
+import PortfolioMotion from "../components/PortfolioMotion";
+import "lenis/dist/lenis.css";
+import "./portfolio.css";
 
-export const metadata: Metadata = {
-  alternates: {
-    canonical: process.env.NEXT_PUBLIC_SITE_URL || "https://tazminur.me",
-  },
-};
-
-export default function SiteLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <Navbar />
-      <main className="min-h-screen pt-16 md:pt-20">{children}</main>
-      <Footer />
-    </>
+    <div className="portfolio" id="top">
+      <PortfolioMotion>
+        <a href="#main-content" className="portfolio-skip">Skip to content</a>
+        <PortfolioHeader />
+        <main className="min-h-screen" id="main-content" tabIndex={-1}>{children}</main>
+        <PortfolioFooter />
+      </PortfolioMotion>
+    </div>
   );
 }
