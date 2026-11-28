@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import PortfolioPageHeading from "../../components/PortfolioPageHeading";
+import { email } from "@/lib/portfolio-links";
 import {
   SiNextdotjs,
   SiReact,
@@ -20,15 +22,20 @@ import {
   SiVercel,
   SiFirebase,
   SiFigma,
+  SiNestjs,
+  SiRedis,
+  SiStripe,
+  SiSupabase,
 } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
-import { HiCheckCircle, HiLightningBolt } from "react-icons/hi";
 import { IconType } from "react-icons";
+
+type Proficiency = "Core" | "Strong" | "Working";
 
 interface SkillItem {
   name: string;
   icon: IconType;
-  level: number;
+  level: Proficiency;
   highlight: string;
 }
 
@@ -42,292 +49,258 @@ interface DomainCategory {
 const domainCategories: DomainCategory[] = [
   {
     id: "frontend",
-    name: "Frontend Architecture",
-    tagline: "Ultra-fast, interactive client architectures with zero layout shift",
+    name: "Frontend",
+    tagline: "Interfaces that feel fast, clear, and intentional.",
     skills: [
       {
-        name: "React 19",
-        icon: SiReact,
-        level: 96,
-        highlight: "Server Components & Concurrent UI",
+        name: "Next.js",
+        icon: SiNextdotjs,
+        level: "Core",
+        highlight: "App Router, Server Components, production deploys",
       },
       {
-        name: "Next.js 16",
-        icon: SiNextdotjs,
-        level: 95,
-        highlight: "App Router, Server Actions & ISR",
+        name: "React",
+        icon: SiReact,
+        level: "Core",
+        highlight: "Component systems, forms, motion, accessible UI",
       },
       {
         name: "TypeScript",
         icon: SiTypescript,
-        level: 93,
-        highlight: "Strict Typing & Shared Schemas",
+        level: "Core",
+        highlight: "Strict typing across UI and shared contracts",
       },
       {
-        name: "Tailwind CSS v4",
+        name: "Tailwind CSS",
         icon: SiTailwindcss,
-        level: 98,
-        highlight: "Design Systems, @theme & JIT",
+        level: "Core",
+        highlight: "Design tokens, responsive layout, brand systems",
       },
       {
-        name: "JavaScript (ESNext)",
+        name: "JavaScript",
         icon: SiJavascript,
-        level: 95,
-        highlight: "Asynchronous Pipelines & Web APIs",
+        level: "Core",
+        highlight: "Modern ES, async flows, browser APIs",
       },
       {
         name: "Redux Toolkit",
         icon: SiRedux,
-        level: 85,
-        highlight: "Global State & RTK Query Caching",
+        level: "Strong",
+        highlight: "Client state when the product needs it",
       },
     ],
   },
   {
     id: "backend",
-    name: "Backend & Systems",
-    tagline: "High-throughput server-side pipelines and fault-tolerant data nodes",
+    name: "Backend & data",
+    tagline: "APIs, auth, data models, and the logic behind the product.",
     skills: [
       {
         name: "Node.js",
         icon: SiNodedotjs,
-        level: 92,
-        highlight: "Microservices & Non-blocking I/O",
+        level: "Core",
+        highlight: "Services, workers, and reliable server runtimes",
+      },
+      {
+        name: "NestJS",
+        icon: SiNestjs,
+        level: "Strong",
+        highlight: "Modular APIs, auth, billing, and domain services",
       },
       {
         name: "Express.js",
         icon: SiExpress,
-        level: 90,
-        highlight: "REST API Gateways & Middleware",
-      },
-      {
-        name: "MongoDB",
-        icon: SiMongodb,
-        level: 88,
-        highlight: "Atlas Clusters & Aggregation Pipelines",
+        level: "Strong",
+        highlight: "REST endpoints and middleware pipelines",
       },
       {
         name: "PostgreSQL",
         icon: SiPostgresql,
-        level: 84,
-        highlight: "Relational Schemas, Joins & SQL",
+        level: "Strong",
+        highlight: "Relational schemas for multi-tenant products",
       },
       {
-        name: "Prisma ORM",
+        name: "Prisma",
         icon: SiPrisma,
-        level: 82,
-        highlight: "Type-Safe Queries & Schema Migrations",
+        level: "Strong",
+        highlight: "Type-safe queries and schema migrations",
+      },
+      {
+        name: "MongoDB",
+        icon: SiMongodb,
+        level: "Strong",
+        highlight: "Document models for flexible product data",
+      },
+      {
+        name: "Redis",
+        icon: SiRedis,
+        level: "Working",
+        highlight: "Queues, caching, and background job support",
       },
     ],
   },
   {
-    id: "devops",
-    name: "DevOps & Cloud Ecosystem",
-    tagline: "Automated continuous delivery, containerization, and cloud hardening",
+    id: "platform",
+    name: "Platform & delivery",
+    tagline: "Payments, media, cloud, and the ops that keep products live.",
     skills: [
       {
-        name: "Docker",
-        icon: SiDocker,
-        level: 86,
-        highlight: "Container Clusters & Docker Compose",
+        name: "Stripe",
+        icon: SiStripe,
+        level: "Strong",
+        highlight: "Checkout, webhooks, and subscription access",
       },
       {
-        name: "Cloudinary",
-        icon: SiCloudinary,
-        level: 92,
-        highlight: "CDN Media Optimization & Transformations",
+        name: "Supabase",
+        icon: SiSupabase,
+        level: "Strong",
+        highlight: "Auth and Postgres-backed product backends",
       },
       {
         name: "Vercel",
         icon: SiVercel,
-        level: 95,
-        highlight: "Edge Functions & Automated CI/CD",
+        level: "Core",
+        highlight: "Frontend deploys, previews, and edge delivery",
+      },
+      {
+        name: "Cloudinary",
+        icon: SiCloudinary,
+        level: "Strong",
+        highlight: "Image CDN, uploads, and media optimization",
+      },
+      {
+        name: "Docker",
+        icon: SiDocker,
+        level: "Working",
+        highlight: "Local parity and containerized services",
       },
       {
         name: "AWS",
         icon: FaAws,
-        level: 78,
-        highlight: "S3 Buckets, EC2 & IAM Policies",
+        level: "Working",
+        highlight: "Object storage and cloud infrastructure basics",
       },
       {
         name: "Firebase",
         icon: SiFirebase,
-        level: 85,
-        highlight: "Auth, Firestore & Real-Time Sync",
+        level: "Working",
+        highlight: "Auth and realtime when the product calls for it",
       },
       {
         name: "Figma",
         icon: SiFigma,
-        level: 80,
-        highlight: "UI Wireframing & Design Tokens",
+        level: "Strong",
+        highlight: "Design handoff, spacing, and UI systems",
       },
     ],
   },
 ];
 
 const filterTabs = [
-  { id: "all", label: "All Domains" },
-  { id: "frontend", label: "Frontend Architecture" },
-  { id: "backend", label: "Backend & Systems" },
-  { id: "devops", label: "DevOps & Cloud Ecosystem" },
+  { id: "all", label: "All" },
+  { id: "frontend", label: "Frontend" },
+  { id: "backend", label: "Backend & data" },
+  { id: "platform", label: "Platform" },
 ];
 
 export default function SkillsPage() {
-  const [activeTab, setActiveTab] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState("all");
 
   const displayedCategories =
     activeTab === "all"
       ? domainCategories
-      : domainCategories.filter((cat) => cat.id === activeTab);
+      : domainCategories.filter((category) => category.id === activeTab);
 
   return (
     <section id="skills" className="portfolio-inner-page">
-
       <div className="portfolio-frame">
-        {/* ─── Header Section ─── */}
         <div className="portfolio-inner-header">
           <PortfolioPageHeading
             title="Skills &"
             accent="tools."
-            description="A structured breakdown of my full-stack engineering stack, runtime environments, and core architectural competencies."
+            description="The stack I use to design, build, and ship production web products — grouped by how the work actually gets done."
           />
 
-          {/* ─── Domain Filter Pills with Layout-ID Spring ─── */}
-          <div className="portfolio-filters mt-8">
-            {filterTabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  type="button"
-                  aria-pressed={isActive}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="portfolio-filters" role="group" aria-label="Filter skills">
+            {filterTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* ─── Skill Categories Grid ─── */}
-        <div className="space-y-16">
+        <div className="portfolio-skills">
           <AnimatePresence mode="wait">
-            {displayedCategories.map((category) => (
-              <motion.div
-                key={category.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.45 }}
-                className="space-y-6"
-              >
-                {/* Domain Header Strip */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--line)] pb-4">
-                  <div>
-                    <h3 className="text-xl sm:text-2xl font-black text-[var(--ink)] flex items-center gap-3">
-                      <span className="h-2.5 w-2.5 rounded-none bg-[var(--accent)]" />
-                      <span>{category.name}</span>
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
-                      {category.tagline}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-start sm:self-auto">
-                    <span className="rounded-none bg-[var(--wash)] border border-[var(--line)] px-3 py-1 text-[11px] font-mono text-[var(--accent)]">
-                      {category.skills.length} VERIFIED NODES
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35 }}
+              className="portfolio-skills-groups"
+            >
+              {displayedCategories.map((category, categoryIndex) => (
+                <section
+                  key={category.id}
+                  className="portfolio-skills-group"
+                  aria-labelledby={`skills-${category.id}`}
+                >
+                  <header className="portfolio-skills-group-head">
+                    <div>
+                      <p className="portfolio-kicker">
+                        {String(categoryIndex + 1).padStart(2, "0")}
+                      </p>
+                      <h2 id={`skills-${category.id}`}>{category.name}</h2>
+                      <p>{category.tagline}</p>
+                    </div>
+                    <span className="portfolio-skills-count">
+                      {category.skills.length} tools
                     </span>
-                  </div>
-                </div>
+                  </header>
 
-                {/* 3D Interactive Cards Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {category.skills.map((skill, index) => (
-                    <motion.div
-                      key={skill.name}
-                      initial={{ opacity: 0, y: 15 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.05, duration: 0.4 }}
-                    >
-                      <div className="portfolio-panel group p-5 sm:p-6 h-full flex flex-col justify-between">
-                        <div>
-                          {/* Top: Icon + Metric Header */}
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3.5">
-                              <div className="flex h-12 w-12 items-center justify-center rounded-none bg-[var(--wash)] border border-[var(--line)] group-hover:border-[var(--line)] text-[var(--accent)]">
-                                <skill.icon
-                                  size={24}
-                                  className="transition-transform duration-300 group-hover:scale-110"
-                                />
-                              </div>
-
-                              <div>
-                                <h4 className="text-sm sm:text-base font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
-                                  {skill.name}
-                                </h4>
-                                <span className="text-[11px] font-mono text-[var(--muted)] line-clamp-1">
-                                  {skill.highlight}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Percentage Badge */}
-                            <div className="text-right">
-                              <span className="text-sm font-black font-mono text-[var(--accent)] tracking-tight">
-                                {skill.level}%
-                              </span>
-                            </div>
-                          </div>
+                  <ul className="portfolio-skills-list">
+                    {category.skills.map((skill) => (
+                      <li key={skill.name}>
+                        <div className="portfolio-skills-icon" aria-hidden="true">
+                          <skill.icon size={20} />
                         </div>
-
-                        {/* Bottom: Progress Bar with Animated Glow */}
-                        <div className="mt-4 pt-3 border-t border-[var(--line)]">
-                          <div className="flex items-center justify-between text-[10px] font-mono text-[var(--muted)] mb-1.5">
-                            <span>PROFICIENCY LEVEL</span>
-                            <span className="text-[var(--accent)] font-semibold flex items-center gap-1">
-                              <HiCheckCircle size={11} /> PRODUCTION READY
-                            </span>
+                        <div className="portfolio-skills-copy">
+                          <div className="portfolio-skills-title-row">
+                            <h3>{skill.name}</h3>
+                            <span className="portfolio-skills-level">{skill.level}</span>
                           </div>
-
-                          <div className="h-2 w-full rounded-none bg-[var(--wash)] overflow-hidden p-0.5 border border-[var(--line)]">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              whileInView={{ width: `${skill.level}%` }}
-                              viewport={{ once: true }}
-                              transition={{ duration: 1.1, ease: "easeOut" }}
-                              className="h-full rounded-none bg-[var(--accent)]"
-                            />
-                          </div>
+                          <p>{skill.highlight}</p>
                         </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* ─── Footer Architectural Note ─── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-16 text-center"
-        >
-          <div className="portfolio-panel group p-6 max-w-2xl mx-auto">
-            <div className="flex items-center justify-center gap-2 mb-2 text-[var(--accent)] font-mono text-xs font-semibold">
-              <HiLightningBolt size={15} />
-              <span>DYNAMIC SYSTEM CAPABILITIES</span>
-            </div>
-            <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
-              Every technology is evaluated for continuous delivery, automated linting, zero type drift,
-              and low memory footprint in high-throughput cloud environments.
-            </p>
+        <aside className="portfolio-skills-note" data-reveal>
+          <p className="portfolio-kicker">Approach</p>
+          <p>
+            I pick tools for the product, not the trend — clear architecture, typed
+            contracts, and deploys that stay maintainable after launch.
+          </p>
+          <div className="portfolio-actions">
+            <Link className="portfolio-button" href="/projects">
+              See it in projects <span aria-hidden="true">↗</span>
+            </Link>
+            <a className="portfolio-text-link" href={`mailto:${email}`}>
+              {email}
+            </a>
           </div>
-        </motion.div>
+        </aside>
       </div>
     </section>
   );

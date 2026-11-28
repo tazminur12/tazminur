@@ -3,51 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  HiCode,
-  HiBriefcase,
-  HiAcademicCap,
-  HiUsers,
-  HiArrowRight,
-  HiDownload,
-  HiLightningBolt,
-  HiShieldCheck,
-  HiGlobe,
-} from "react-icons/hi";
-import {
-  SiNextdotjs,
-  SiTypescript,
-  SiMongodb,
-  SiTailwindcss,
-} from "react-icons/si";
 import PortfolioPageHeading from "../../components/PortfolioPageHeading";
-import MagneticButton from "../../components/motion/MagneticButton";
+import { resume } from "@/lib/portfolio-links";
 
 const stats = [
-  {
-    icon: HiCode,
-    label: "Projects Completed",
-    value: "50+",
-    detail: "High-impact web apps",
-  },
-  {
-    icon: HiBriefcase,
-    label: "Years Experience",
-    value: "3+",
-    detail: "Continuous production code",
-  },
-  {
-    icon: HiAcademicCap,
-    label: "Certifications",
-    value: "10+",
-    detail: "Verified credentials",
-  },
-  {
-    icon: HiUsers,
-    label: "Happy Clients",
-    value: "30+",
-    detail: "Worldwide collaborators",
-  },
+  { value: "50+", label: "Projects shipped" },
+  { value: "3+", label: "Years experience" },
+  { value: "30+", label: "Clients served" },
+  { value: "10+", label: "Certifications" },
 ];
 
 const experience = [
@@ -55,216 +18,177 @@ const experience = [
     role: "Website & Backend Developer",
     company: "Serene Facility Group",
     period: "Present",
-    tag: "Full-time · Remote",
+    tag: "Full-time · Remote · Australia",
     description:
-      "Developing websites and backend systems as part of the Digital Services team at Serene Facility Group in Brisbane, Australia.",
+      "Building websites and backend systems for Serene Facility Group in Brisbane — cleaning-business products, marketing sites, and internal tooling.",
   },
   {
     role: "Founder & CEO",
     company: "Algowave Agency",
     period: "2024 — Present",
-    tag: "Leadership & Enterprise Architecture",
+    tag: "Agency · Product delivery",
     description:
-      "Directing Algowave Agency — a high-velocity digital agency delivering scalable full-stack web architectures, product design, and digital acceleration strategies for startups and enterprise clients worldwide.",
+      "Running Algowave Agency — full-stack product work, conversion-focused websites, and digital systems for startups and growing businesses.",
     achievements: [
-      "Orchestrated 20+ bespoke client deployments with zero critical downtime.",
-      "Architected enterprise Next.js systems with serverless backends and edge caching.",
+      "Delivered 20+ client launches across marketing sites, SaaS, and e-commerce.",
+      "Led Next.js architectures with auth, billing, CMS, and reliable deploys.",
     ],
   },
   {
     role: "MERN Stack Developer",
     company: "Flyoval Limited",
     period: "Aug 2025 — Present",
-    tag: "Core Engineering",
+    tag: "Product engineering",
     description:
-      "Engineering robust full-stack solutions using React, Next.js, Node.js, and MongoDB Atlas. Collaborating within agile cross-functional pods to deploy scalable features, RESTful microservices, and secure auth flows.",
+      "Building production features for Flyoval’s travel platform with React, Next.js, Node.js, and MongoDB — auth, booking flows, and scalable APIs.",
     achievements: [
-      "Optimized MongoDB aggregation pipelines, slashing database query latency by 35%.",
-      "Built resilient modular UI design systems adhering to strict accessibility standards.",
+      "Improved MongoDB query paths and cut latency on key read flows by ~35%.",
+      "Shipped modular UI systems with accessibility and responsive polish.",
     ],
   },
 ];
 
-const coreCapabilities = [
+const focusAreas = [
   {
-    title: "Next.js 16 & React 19 Ecosystems",
-    desc: "Server Components (RSC), Streaming SSR, ISR, and modern React compiler ergonomics.",
-    icon: SiNextdotjs,
+    title: "Full-stack product builds",
+    desc: "Next.js frontends, Nest/Node APIs, auth, billing, and launch-ready infrastructure.",
   },
   {
-    title: "Strict Full-Stack TypeScript",
-    desc: "End-to-end type safety, shared Zod schemas, zero type drift, and predictive DX.",
-    icon: SiTypescript,
+    title: "Conversion & brand sites",
+    desc: "Clear hierarchy, fast pages, and SEO/PPC landings that turn visitors into enquiries.",
   },
   {
-    title: "Scalable Database & Pipeline Design",
-    desc: "MongoDB Atlas aggregation, PostgreSQL relational models, indexing, and Prisma ORM.",
-    icon: SiMongodb,
+    title: "Multi-tenant SaaS",
+    desc: "Roles, workspaces, dashboards, and server-side entitlements for real business workflows.",
   },
   {
-    title: "Fluid 3D UI & Micro-Interactions",
-    desc: "Physics-based Framer Motion springs, GPU-accelerated transforms, and OLED glassmorphism.",
-    icon: SiTailwindcss,
-  },
-  {
-    title: "REST & GraphQL API Gateways",
-    desc: "Stateless microservices, secure JWT/JOSE authentication, and webhook telemetry.",
-    icon: HiLightningBolt,
-  },
-  {
-    title: "DevSecOps & Cloud Hardening",
-    desc: "Docker containerization, CI/CD automated test suites, Edge middleware, and AWS/Vercel pipelines.",
-    icon: HiShieldCheck,
+    title: "Data & integrations",
+    desc: "Postgres/Mongo models, Stripe, email/SMS, media storage, and webhook-driven ops.",
   },
 ];
 
-export default function AboutPage() {
+const domains = [
+  "EdTech",
+  "Travel / OTA",
+  "E-commerce",
+  "Health",
+  "Cleaning SaaS",
+  "Agency sites",
+];
 
+export default function AboutPage() {
   return (
     <section id="about" className="portfolio-inner-page">
-
       <div className="portfolio-frame">
-        {/* ─── Header Section ─── */}
         <div className="portfolio-inner-header">
           <PortfolioPageHeading
             title="About"
             accent="me."
-            description="Bridging the gap between ambitious product visions, resilient full-stack architectures, and zero-gravity UI ergonomics."
+            description="Full-stack developer and founder of Algowave Agency — shipping production web products for teams in Bangladesh and Australia."
           />
         </div>
 
-        {/* ─── Profile Portal & Bio Split ─── */}
-        <div className="mb-24 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <figure className="portfolio-portrait portfolio-about-portrait lg:col-span-5" data-reveal>
+        <div className="portfolio-about-intro">
+          <figure className="portfolio-portrait portfolio-about-portrait" data-reveal>
             <div className="portfolio-portrait-stage">
               <div className="portfolio-portrait-plane" aria-hidden="true" />
               <div className="portfolio-portrait-image">
-                <Image src="/tanim.jpeg" alt="Tazminur Rahman Tanim" fill sizes="(max-width: 640px) 76vw, 380px" />
+                <Image
+                  src="/tanim.jpeg"
+                  alt="Tazminur Rahman Tanim"
+                  fill
+                  sizes="(max-width: 640px) 76vw, 380px"
+                />
+                <span className="portfolio-portrait-grain" aria-hidden="true" />
               </div>
             </div>
-            <figcaption><span>Dhaka, Bangladesh</span><Link href="/contact">Get in touch ↗</Link></figcaption>
+            <figcaption>
+              <span>Dhaka, Bangladesh</span>
+              <Link href="/contact">Get in touch ↗</Link>
+            </figcaption>
           </figure>
 
-          {/* Right: Dynamic Narrative & Bio (7 cols) */}
           <motion.div
-            initial={{ opacity: 0, x: 25 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 space-y-5"
+            transition={{ duration: 0.55 }}
+            className="portfolio-about-bio"
           >
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold tracking-widest text-[var(--accent)] uppercase">
-              <span>01 // THE ARCHITECT</span>
-            </div>
+            <p className="portfolio-kicker">Profile</p>
+            <h2>
+              Full-stack developer & <em>agency founder</em>
+            </h2>
 
-            <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--ink)] tracking-tight leading-tight">
-              Full Stack Web Developer &amp;{" "}
-              <em className="portfolio-serif">Agency Founder</em>
-            </h3>
-
-            <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[var(--muted)]">
+            <div className="portfolio-about-copy">
               <p>
-                I&apos;m <span className="font-bold text-[var(--ink)]">Tazminur Rahman Tanim</span> — an engineer
-                obsessed with building weightless, high-throughput digital systems. Currently, I serve as the{" "}
-                <span className="font-semibold text-[var(--accent)]">Founder &amp; CEO of Algowave Agency</span> and engineer production web applications as a{" "}
-                <span className="font-semibold text-[var(--accent)]">MERN Stack Developer at Flyoval Limited</span>.
+                I’m <strong>Tazminur Rahman Tanim</strong> — I design and build production
+                web applications with Next.js, TypeScript, and modern full-stack
+                tooling. I’m the founder of <strong>Algowave Agency</strong>, and I
+                also build product systems at <strong>Flyoval Limited</strong> and{" "}
+                <strong>Serene Facility Group</strong>.
               </p>
               <p>
-                My engineering philosophy centers on <span className="text-[var(--ink)] font-medium">clean modular architecture, server-first data streams, and physics-driven micro-interactions</span>.
-                I specialize in taking complex product requirements and distilling them into elegant, type-safe Next.js 16 platforms with sub-second page loads and zero layout shifts.
+                My focus is practical product quality: clean architecture, clear UX,
+                reliable APIs, and launches that stay maintainable after day one —
+                whether that’s a marketing site, e-commerce store, or multi-tenant SaaS.
               </p>
               <p>
-                Beyond code, I possess an entrepreneurial drive. At Algowave, I direct a distributed talent pod
-                delivering end-to-end digital solutions, branding systems, and growth strategies for ambitious startups and organizations worldwide.
+                Through Algowave I help founders and operators ship faster with a
+                small, focused delivery process — from discovery through deploy.
               </p>
             </div>
 
-            {/* Magnetic CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <MagneticButton intensity={0.35}>
-                <Link
-                  href="/contact"
-                  className="group inline-flex items-center gap-2.5 rounded-none portfolio-button px-7 py-3.5 text-xs sm:text-sm font-semibold transition-all hover:scale-102"
-                >
-                  <span>Let&apos;s Work Together</span>
-                  <HiArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-                </Link>
-              </MagneticButton>
-
-              <MagneticButton intensity={0.25}>
-                <a
-                  href="https://drive.google.com/file/d/1tF52nFZzYk5XOIrwqXKpi2Mecr_mKVAB/view?usp=sharing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-none portfolio-control hover:bg-[var(--wash)] px-6 py-3.5 text-xs sm:text-sm font-medium text-[var(--muted)] border border-[var(--line)] transition-all hover:border-[var(--line)] hover:text-[var(--ink)]"
-                >
-                  <HiDownload size={15} className="text-[var(--accent)]" />
-                  <span>Download Curriculum Vitae</span>
-                </a>
-              </MagneticButton>
+            <div className="portfolio-actions">
+              <Link className="portfolio-button" href="/contact">
+                Let’s work together <span aria-hidden="true">↗</span>
+              </Link>
+              <a
+                className="portfolio-text-link"
+                href={resume}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View résumé ↗
+              </a>
             </div>
           </motion.div>
         </div>
 
-        {/* ─── Bento Metrics Grid ─── */}
-        <div className="mb-24">
-          <h3 className="text-2xl font-bold tracking-tight mb-6">Experience in numbers</h3>
+        <dl className="portfolio-stats portfolio-about-stats" data-reveal>
+          {stats.map(({ value, label }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08, duration: 0.45 }}
-              >
-                <div className="portfolio-panel group p-6 h-full flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-4">
-                    <div
-                      className="flex h-11 w-11 items-center justify-center portfolio-icon"
-                    >
-                      <stat.icon size={20} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-3xl sm:text-4xl font-black text-[var(--ink)] tracking-tight">
-                      {stat.value}
-                    </div>
-                    <div className="text-xs sm:text-sm font-bold text-[var(--muted)] mt-1">
-                      {stat.label}
-                    </div>
-                    <div className="text-[11px] font-mono text-[var(--accent)] mt-1">
-                      {stat.detail}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* ─── Professional Journey & Experience Timeline ─── */}
-        <div className="mb-24 grid gap-12 lg:grid-cols-12 lg:gap-16 items-start">
-          {/* Timeline Column (7 cols) */}
-          <div className="lg:col-span-7">
-            <div className="mb-8">
-              <h4 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-1">
-                Professional Journey
-              </h4>
+        <div className="portfolio-about-split">
+          <div>
+            <div className="portfolio-about-block-head" data-reveal>
+              <p className="portfolio-kicker">Experience</p>
+              <h2>
+                Professional <em>journey.</em>
+              </h2>
             </div>
 
             <ol className="portfolio-timeline">
               {experience.map((entry) => (
-                <li key={entry.role}>
+                <li key={`${entry.company}-${entry.role}`}>
                   <article data-reveal>
                     <p className="portfolio-kicker">{entry.period}</p>
-                    <h5>{entry.role} · {entry.company}</h5>
+                    <h5>
+                      {entry.role} · {entry.company}
+                    </h5>
                     <p className="portfolio-timeline-specialty">{entry.tag}</p>
                     <p>{entry.description}</p>
                     {entry.achievements?.length ? (
-                      <ul>{entry.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
+                      <ul>
+                        {entry.achievements.map((achievement) => (
+                          <li key={achievement}>{achievement}</li>
+                        ))}
+                      </ul>
                     ) : null}
                   </article>
                 </li>
@@ -272,59 +196,62 @@ export default function AboutPage() {
             </ol>
           </div>
 
-          {/* Right: Technical Competencies & Methodology Matrix (5 cols) */}
-          <div className="lg:col-span-5">
-            <div className="mb-8">
-              <h4 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-1">
-                Core Architectural Pillars
-              </h4>
+          <div>
+            <div className="portfolio-about-block-head" data-reveal>
+              <p className="portfolio-kicker">Focus</p>
+              <h2>
+                What I <em>bring.</em>
+              </h2>
             </div>
 
-            <div className="space-y-4">
-              {coreCapabilities.map((cap, i) => (
-                <motion.div
-                  key={cap.title}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08, duration: 0.4 }}
-                >
-                  <div className="portfolio-panel group p-4 sm:p-5">
-                    <div className="flex items-start gap-3.5">
-                      <div className="p-2.5 rounded-none bg-[var(--wash)] border border-[var(--line)] shrink-0 mt-0.5">
-                        <cap.icon size={20} className="text-[var(--accent)]" />
-                      </div>
-                      <div>
-                        <h6 className="text-sm font-bold text-[var(--ink)] mb-1 group-hover:text-[var(--accent)] transition-colors">
-                          {cap.title}
-                        </h6>
-                        <p className="text-xs text-[var(--muted)] leading-relaxed">
-                          {cap.desc}
-                        </p>
-                      </div>
-                    </div>
+            <div className="portfolio-about-focus">
+              {focusAreas.map((item, index) => (
+                <article key={item.title} data-reveal>
+                  <p className="portfolio-kicker">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
                   </div>
-                </motion.div>
+                </article>
               ))}
             </div>
 
-            {/* Philosophy Terminal Card */}
-            <div className="mt-6">
-              <div className="portfolio-panel group p-5">
-                <div className="flex items-center gap-2 mb-2 text-[var(--accent)] text-xs font-mono">
-                  <HiGlobe size={14} />
-                  <span>FOUNDER COMMITMENT</span>
-                </div>
-                <p className="text-xs text-[var(--muted)] leading-relaxed font-sans italic">
-                  &ldquo;We don&apos;t just ship features — we architect enduring digital assets that scale seamlessly with your vision and user demands.&rdquo;
-                </p>
-                <div className="mt-2 text-[10px] font-mono text-[var(--muted)]">
-                  TAZMINUR RAHMAN TANIM &bull; ALGOWAVE AGENCY
-                </div>
-              </div>
-            </div>
+            <blockquote className="portfolio-about-quote" data-reveal>
+              <p>
+                “Ship products that feel clear on day one — and still hold up when
+                the roadmap gets real.”
+              </p>
+              <footer>Tazminur Rahman Tanim · Algowave Agency</footer>
+            </blockquote>
           </div>
         </div>
+
+        <div className="portfolio-domains portfolio-about-domains" data-reveal>
+          <p className="portfolio-kicker">Domains</p>
+          <ul>
+            {domains.map((domain) => (
+              <li key={domain}>{domain}</li>
+            ))}
+          </ul>
+        </div>
+
+        <aside className="portfolio-skills-note portfolio-about-note" data-reveal>
+          <p className="portfolio-kicker">Next</p>
+          <p>
+            Have a product, rebuild, or launch window coming up? Let’s talk scope,
+            timeline, and the cleanest path to ship.
+          </p>
+          <div className="portfolio-actions">
+            <Link className="portfolio-button" href="/contact">
+              Start a project <span aria-hidden="true">↗</span>
+            </Link>
+            <Link className="portfolio-text-link" href="/projects">
+              Browse projects ↗
+            </Link>
+          </div>
+        </aside>
       </div>
     </section>
   );

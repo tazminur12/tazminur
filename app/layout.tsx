@@ -7,7 +7,7 @@ const inter = Inter({
   variable: "--font-geist-sans",
 });
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://tazminur.me";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://tazminur.me";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

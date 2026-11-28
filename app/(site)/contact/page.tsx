@@ -1,50 +1,35 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import PortfolioPageHeading from "../../components/PortfolioPageHeading";
-import MagneticButton from "../../components/motion/MagneticButton";
-import {
-  HiMail,
-  HiLocationMarker,
-  HiPhone,
-  } from "react-icons/hi";
-import { FaGithub, FaLinkedin, FaTwitter, FaFacebook } from "react-icons/fa";
-import { LuSend, LuLoader, LuCircleCheck } from "react-icons/lu";
+import { email, resume, socials } from "@/lib/portfolio-links";
 import Swal from "sweetalert2";
 
-const contactInfo = [
+const contactDetails = [
   {
-    icon: HiMail,
-    label: "Direct Email",
-    value: "tanimkhalifa55@gmail.com",
-    href: "mailto:tanimkhalifa55@gmail.com",
+    label: "Email",
+    value: email,
+    href: `mailto:${email}`,
   },
   {
-    icon: HiPhone,
-    label: "Voice / WhatsApp",
-    value: "+880 1540288718",
+    label: "Phone / WhatsApp",
+    value: "+880 1540-288718",
     href: "tel:+8801540288718",
   },
   {
-    icon: HiLocationMarker,
-    label: "Base Coordinates",
-    value: "Dhaka, Bangladesh [UTC+6]",
-    href: "#",
+    label: "Based in",
+    value: "Dhaka, Bangladesh · Remote-friendly",
+    href: "",
   },
 ];
 
-const socials = [
-  { icon: FaGithub, href: "https://github.com/tazminur12", label: "GitHub" },
-  {
-    icon: FaLinkedin,
-    href: "https://www.linkedin.com/in/tazminur-rahman-tanim-305315336",
-    label: "LinkedIn",
-  },
-  { icon: FaTwitter, href: "https://twitter.com", label: "Twitter" },
-  { icon: FaFacebook, href: "https://www.facebook.com/tan.im.921025", label: "Facebook" },
+const projectTypes = [
+  "New product build",
+  "Website rebuild",
+  "SaaS / dashboard",
+  "Ongoing retainer",
 ];
-
-const inputClasses = "portfolio-input";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -56,18 +41,18 @@ export default function ContactPage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setSending(true);
 
     try {
-      const res = await fetch("/api/messages", {
+      const response = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
-      if (!res.ok) throw new Error("Failed");
+      if (!response.ok) throw new Error("Failed");
 
       setSent(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
@@ -76,7 +61,7 @@ export default function ContactPage() {
       Swal.fire({
         icon: "success",
         title: "Message sent",
-        text: "Thank you for reaching out.",
+        text: "Thanks for reaching out — I’ll get back to you soon.",
         background: "#f3efe5",
         color: "#141411",
         confirmButtonColor: "#a73521",
@@ -84,8 +69,8 @@ export default function ContactPage() {
     } catch {
       Swal.fire({
         icon: "error",
-        title: "Message could not be sent",
-        text: "Please try again or email tanimkhalifa55@gmail.com",
+        title: "Couldn’t send message",
+        text: `Please try again or email ${email}`,
         background: "#f3efe5",
         color: "#141411",
         confirmButtonColor: "#a73521",
@@ -102,167 +87,170 @@ export default function ContactPage() {
           <PortfolioPageHeading
             title="Let’s"
             accent="talk."
-            description="Available for worldwide remote contracts, advisory, and high-impact web architectures."
+            description="Tell me about the product, timeline, and what success looks like. Available for freelance and remote collaboration."
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Direct Coordinates (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
-            {contactInfo.map((info) => (
-              <div key={info.label} className="portfolio-panel group p-5">
-                <a
-                  href={info.href}
-                  className="flex items-center gap-4 group"
-                  target={info.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                >
-                  <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center portfolio-icon"
-                  >
-                    <info.icon size={22} />
-                  </div>
-                  <div>
-                    <div className="text-xs font-mono text-[var(--muted)]">{info.label}</div>
-                    <div className="text-sm sm:text-base break-words font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
-                      {info.value}
-                    </div>
-                  </div>
-                </a>
-              </div>
-            ))}
+        <div className="portfolio-contact-layout">
+          <aside className="portfolio-contact-aside" data-reveal>
+            <p className="portfolio-kicker">Direct</p>
+            <h2>
+              Start a <em>conversation.</em>
+            </h2>
+            <p className="portfolio-contact-lead">
+              Prefer email or WhatsApp? Use the details below — or send the form
+              and I’ll reply with next steps.
+            </p>
 
-            {/* Social Grid */}
-            <div className="portfolio-panel group p-6">
-              <div className="text-xs font-mono text-[var(--muted)] mb-4 uppercase tracking-wider">
-                Digital Presence & Repositories
-              </div>
-              <div className="grid grid-cols-4 gap-3">
-                {socials.map((social) => (
-                  <MagneticButton key={social.label} intensity={0.3}>
-                    <a
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex h-12 w-full items-center justify-center rounded-none bg-[var(--wash)] border border-[var(--line)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--line)] hover:bg-[var(--wash)] transition-all"
-                      aria-label={social.label}
-                    >
-                      <social.icon size={18} />
-                    </a>
-                  </MagneticButton>
+            <ul className="portfolio-contact-details">
+              {contactDetails.map((item) => (
+                <li key={item.label}>
+                  <span className="portfolio-kicker">{item.label}</span>
+                  {item.href ? (
+                    <a href={item.href}>{item.value}</a>
+                  ) : (
+                    <span>{item.value}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <div className="portfolio-domains portfolio-contact-meta">
+              <p className="portfolio-kicker">Usually good for</p>
+              <ul>
+                {projectTypes.map((type) => (
+                  <li key={type}>{type}</li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </div>
 
-          {/* Right Column: Holographic Glass Form (7 cols) */}
-          <div className="lg:col-span-7">
-            <div className="portfolio-panel group p-7 sm:p-10">
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="contact-name" className="block text-xs font-mono text-[var(--muted)] mb-2">
-                      Full Name *
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      placeholder="e.g. Alex Vance"
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
-                      className={inputClasses}
-                    />
-                  </div>
+            <div className="portfolio-contact-social">
+              <p className="portfolio-kicker">Elsewhere</p>
+              <nav aria-label="Social links">
+                {socials.map(([label, href]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {label} ↗
+                  </a>
+                ))}
+              </nav>
+              <a
+                className="portfolio-text-link"
+                href={resume}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View résumé ↗
+              </a>
+            </div>
+          </aside>
 
-                  <div>
-                    <label htmlFor="contact-email" className="block text-xs font-mono text-[var(--muted)] mb-2">
-                      Email Address *
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      placeholder="alex@company.com"
-                      value={formData.email}
-                      onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
-                      }
-                      className={inputClasses}
-                    />
-                  </div>
-                </div>
+          <div className="portfolio-contact-form-wrap" data-reveal>
+            <form className="portfolio-contact-form" onSubmit={handleSubmit}>
+              <p className="portfolio-kicker">Project enquiry</p>
+              <h2>Send a message</h2>
 
-                <div>
-                  <label htmlFor="contact-subject" className="block text-xs font-mono text-[var(--muted)] mb-2">
-                    Subject / Objective *
-                  </label>
+              <div className="portfolio-contact-fields">
+                <div className="portfolio-contact-field">
+                  <label htmlFor="contact-name">Name</label>
                   <input
-                    id="contact-subject"
+                    id="contact-name"
+                    className="portfolio-input"
                     type="text"
                     required
-                    placeholder="New Project Inquiry / Next.js Consultation"
-                    value={formData.subject}
-                    onChange={(e) =>
-                      setFormData({ ...formData, subject: e.target.value })
+                    autoComplete="name"
+                    placeholder="Your name"
+                    value={formData.name}
+                    onChange={(event) =>
+                      setFormData({ ...formData, name: event.target.value })
                     }
-                    className={inputClasses}
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="contact-message" className="block text-xs font-mono text-[var(--muted)] mb-2">
-                    Project Specifications *
-                  </label>
+                <div className="portfolio-contact-field">
+                  <label htmlFor="contact-email">Email</label>
+                  <input
+                    id="contact-email"
+                    className="portfolio-input"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    value={formData.email}
+                    onChange={(event) =>
+                      setFormData({ ...formData, email: event.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="portfolio-contact-field portfolio-contact-field-full">
+                  <label htmlFor="contact-subject">Subject</label>
+                  <input
+                    id="contact-subject"
+                    className="portfolio-input"
+                    type="text"
+                    required
+                    placeholder="New project, rebuild, or retainer"
+                    value={formData.subject}
+                    onChange={(event) =>
+                      setFormData({ ...formData, subject: event.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="portfolio-contact-field portfolio-contact-field-full">
+                  <label htmlFor="contact-message">Message</label>
                   <textarea
                     id="contact-message"
+                    className="portfolio-input"
                     required
-                    rows={5}
-                    placeholder="Describe your vision, timeline, and architectural requirements..."
+                    rows={6}
+                    placeholder="Share a short brief: goals, timeline, budget range if you have one, and any links."
                     value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
+                    onChange={(event) =>
+                      setFormData({ ...formData, message: event.target.value })
                     }
-                    className={`${inputClasses} resize-none`}
                   />
                 </div>
+              </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <div className="text-[11px] font-mono text-[var(--muted)] hidden sm:block">
-                    * ALL TRANSMISSIONS ARE ENCRYPTED
-                  </div>
-
-                  <MagneticButton intensity={0.25}>
-                    <button
-                      type="submit"
-                      disabled={sending}
-                      className="group inline-flex items-center gap-2.5 rounded-none portfolio-button px-8 py-3.5 text-xs font-bold disabled:opacity-60 transition-all cursor-pointer"
-                    >
-                      {sending ? (
-                        <>
-                          <LuLoader className="animate-spin" size={15} />
-                          <span>Routing Signal...</span>
-                        </>
-                      ) : sent ? (
-                        <>
-                          <LuCircleCheck size={15} />
-                          <span>Delivered</span>
-                        </>
-                      ) : (
-                        <>
-                          <LuSend size={15} className="transition-transform group-hover:translate-x-1" />
-                          <span>Broadcast Message</span>
-                        </>
-                      )}
-                    </button>
-                  </MagneticButton>
-                </div>
-              </form>
-            </div>
+              <div className="portfolio-contact-submit">
+                <p>Usually replies within 1–2 business days.</p>
+                <button
+                  className="portfolio-button"
+                  type="submit"
+                  disabled={sending}
+                >
+                  {sending
+                    ? "Sending…"
+                    : sent
+                      ? "Sent ✓"
+                      : "Send message ↗"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
+
+        <aside className="portfolio-skills-note portfolio-contact-note" data-reveal>
+          <p className="portfolio-kicker">Before you write</p>
+          <p>
+            A short brief helps most — what you’re building, who it’s for, and when
+            you want to launch. If you’re not sure yet, that’s fine too.
+          </p>
+          <div className="portfolio-actions">
+            <Link className="portfolio-text-link" href="/projects">
+              Browse recent work ↗
+            </Link>
+            <a className="portfolio-text-link" href={`mailto:${email}`}>
+              Or email directly ↗
+            </a>
+          </div>
+        </aside>
       </div>
     </section>
   );

@@ -1,13 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import PortfolioPageHeading from "../../components/PortfolioPageHeading";
-import MagneticButton from "../../components/motion/MagneticButton";
-import { HiExternalLink, HiX, HiCalendar, HiBadgeCheck, } from "react-icons/hi";
 import { PiCertificateBold } from "react-icons/pi";
-import { LuLoader } from "react-icons/lu";
 
 interface Certificate {
   _id: string;
@@ -30,21 +27,38 @@ function formatDate(cert: Certificate) {
   if (issue && exp) return `Issued ${issue} · Expires ${exp}`;
   if (issue) return `Issued ${issue}`;
   if (cert.date) return cert.date;
-  return "Verified Credential";
+  return "Credential";
 }
 
 export default function CertificatesPage() {
-  const [certs, setCerts] = useState<Certificate[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [certs, setCerts] = useState<Certificate[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [issuer, setIssuer] = useState("");
   const [selected, setSelected] = useState<Certificate | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    fetch("/api/certificates")
-      .then((res) => res.json())
-      .then((data) => setCerts(Array.isArray(data) ? data : []))
-      .catch((err) => console.error("Failed to load certificates:", err))
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    fetch("/api/certificates", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Failed to load certificates");
+        const data = await response.json();
+        setCerts(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (selected && !dialog.current?.open) dialog.current?.showModal();
+  }, [selected]);
+
+  const issuers = [
+    ...new Set((certs ?? []).map((cert) => cert.issuer).filter(Boolean)),
+  ];
+  const visible = certs?.filter((cert) => !issuer || cert.issuer === issuer);
 
   return (
     <section id="certificates" className="portfolio-inner-page">
@@ -53,191 +67,200 @@ export default function CertificatesPage() {
           <PortfolioPageHeading
             title="Professional"
             accent="certificates."
-            description="Verified credentials issued by accredited engineering platforms and global institutions."
+            description="Courses and credentials that support the way I build — web development, tooling, and AI workflows."
           />
+
+          {issuers.length > 1 && (
+            <div className="portfolio-filters" role="group" aria-label="Filter by issuer">
+              {["", ...issuers].map((filter) => (
+                <button
+                  key={filter || "all"}
+                  type="button"
+                  aria-pressed={issuer === filter}
+                  onClick={() => setIssuer(filter)}
+                >
+                  {filter || "All"}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-28 text-[var(--accent)]">
-            <LuLoader className="h-8 w-8 animate-spin mb-3" />
-            <span className="font-mono text-xs tracking-wider uppercase text-[var(--muted)]">
-              Querying Trust Ledger...
-            </span>
+        {failed ? (
+          <p role="status">Certificates are temporarily unavailable.</p>
+        ) : certs === null ? (
+          <p role="status">Loading certificates…</p>
+        ) : !visible?.length ? (
+          <div className="portfolio-certs-empty">
+            <PiCertificateBold size={40} aria-hidden="true" />
+            <p>No certificates to show yet.</p>
           </div>
-        ) : certs.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-28 text-center"
-          >
-            <PiCertificateBold className="mb-4 h-14 w-14 text-[var(--muted)]" />
-            <p className="text-sm font-mono text-[var(--muted)]">No active certificates found.</p>
-          </motion.div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {certs.map((cert, index) => (
-              <motion.div
+          <div className="portfolio-certs">
+            {visible.map((cert, index) => (
+              <article
                 key={cert._id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.06, duration: 0.45 }}
+                className="portfolio-cert"
+                style={{ ["--i" as string]: index }}
               >
-                <div
+                <button
+                  type="button"
+                  className="portfolio-cert-media"
                   onClick={() => setSelected(cert)}
-                  className="portfolio-panel group p-5 h-full flex flex-col justify-between cursor-pointer"
+                  aria-label={`View details for ${cert.title}`}
                 >
-                  <div>
-                    {/* Certificate Thumbnail */}
-                    <div className="relative aspect-video w-full rounded-none overflow-hidden mb-4 border border-[var(--line)] bg-[var(--wash)]">
-                      {cert.image ? (
-                        <Image
-                          src={cert.image}
-                          alt={cert.title}
-                          fill
-                          className="object-cover transition-transform duration-700 group-hover:scale-106"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center bg-[var(--wash)]">
-                          <PiCertificateBold size={44} className="text-[var(--accent)]" />
-                        </div>
-                      )}
+                  {cert.image ? (
+                    <Image
+                      src={cert.image}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 680px) 92vw, (max-width: 1100px) 44vw, 380px"
+                    />
+                  ) : (
+                    <span className="portfolio-cert-fallback" aria-hidden="true">
+                      <PiCertificateBold size={42} />
+                    </span>
+                  )}
+                  <span className="portfolio-project-overlay" aria-hidden="true">
+                    View details →
+                  </span>
+                </button>
 
+                <p className="portfolio-kicker">
+                  {cert.issuer || "Credential"}
+                  {cert.issueYear ? ` · ${cert.issueYear}` : ""}
+                </p>
+                <h3>
+                  <button type="button" onClick={() => setSelected(cert)}>
+                    {cert.title}
+                  </button>
+                </h3>
+                <p className="portfolio-cert-date">{formatDate(cert)}</p>
 
-                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-none bg-[var(--wash)] border border-[var(--line)] px-2.5 py-0.5 text-[10px] font-mono font-medium text-[var(--accent)] backdrop-blur-md">
-                        <HiBadgeCheck size={13} className="text-[var(--accent)]" />
-                        <span>VERIFIED</span>
-                      </div>
-                    </div>
+                {cert.skills?.length > 0 && (
+                  <ul className="portfolio-tags portfolio-card-tags" aria-label="Topics">
+                    {cert.skills.slice(0, 3).map((skill) => (
+                      <li key={skill}>{skill}</li>
+                    ))}
+                    {cert.skills.length > 3 && <li>+{cert.skills.length - 3}</li>}
+                  </ul>
+                )}
 
-                    <h3 className="text-base sm:text-lg font-bold text-[var(--ink)] mb-1.5 group-hover:text-[var(--accent)] transition-colors">
-                      {cert.title}
-                    </h3>
-                    <p className="text-xs font-mono text-[var(--accent)] mb-2">{cert.issuer}</p>
-
-                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--muted)] mb-4 font-mono">
-                      <HiCalendar size={13} className="text-[var(--muted)]" />
-                      <span>{formatDate(cert)}</span>
-                    </div>
-
-                    {cert.skills && cert.skills.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-4">
-                        {cert.skills.slice(0, 3).map((skill) => (
-                          <span
-                            key={skill}
-                            className="rounded-none bg-[var(--wash)] border border-[var(--line)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between pt-3 border-t border-[var(--line)] text-xs font-mono">
-                    <button type="button" className="portfolio-text-link" onClick={(event) => { event.stopPropagation(); setSelected(cert); }}>
-                      Inspect Credential &rarr;
-                    </button>
-                    {cert.credentialUrl && (
-                      <a
-                        href={cert.credentialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="p-1.5 rounded-none bg-[var(--wash)] hover:bg-[var(--wash)] text-[var(--accent)] border border-[var(--line)] transition-colors"
-                        aria-label="Verify Certificate"
-                      >
-                        <HiExternalLink size={13} />
-                      </a>
-                    )}
-                  </div>
+                <div className="portfolio-actions">
+                  <button
+                    type="button"
+                    className="portfolio-text-link"
+                    onClick={() => setSelected(cert)}
+                  >
+                    View details ↗
+                  </button>
+                  {cert.credentialUrl && (
+                    <a
+                      className="portfolio-text-link"
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Verify ↗
+                    </a>
+                  )}
                 </div>
-              </motion.div>
+              </article>
             ))}
           </div>
         )}
 
-        {/* Certificate Inspection Modal */}
-        <AnimatePresence>
-          {selected && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelected(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgb(20_20_17_/_0.75)]"
-            >
-              <motion.div
-                initial={{ scale: 0.92, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.92, y: 20 }}
-                transition={{ type: "spring", stiffness: 280, damping: 26 }}
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto portfolio-panel p-6 sm:p-8" data-lenis-prevent
-              >
-                <button
-                  onClick={() => setSelected(null)}
-                  className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-none bg-[var(--wash)] text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)]"
-                  aria-label="Close modal"
-                >
-                  <HiX size={16} />
-                </button>
-
-                {selected.image && (
-                  <div className="relative aspect-video w-full rounded-none overflow-hidden mb-6 border border-[var(--line)]">
-                    <Image
-                      src={selected.image}
-                      alt={selected.title}
-                      fill
-                      className="object-contain bg-[var(--wash)]"
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="rounded-none bg-[var(--wash)] border border-[var(--line)] px-3 py-0.5 text-xs font-mono text-[var(--accent)] flex items-center gap-1.5">
-                    <HiBadgeCheck size={14} />
-                    Verified Accredited
-                  </span>
-                  <span className="text-xs font-mono text-[var(--accent)]">{selected.issuer}</span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-black text-[var(--ink)] mb-2">
-                  {selected.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[var(--muted)] font-mono mb-4">
-                  {formatDate(selected)}
-                </p>
-
-                {selected.credentialId && (
-                  <div className="mb-4 p-3 rounded-none bg-[var(--wash)] border border-[var(--line)] font-mono text-xs text-[var(--muted)]">
-                    <span className="text-[var(--muted)]">CREDENTIAL ID: </span>
-                    <span className="text-[var(--accent)]">{selected.credentialId}</span>
-                  </div>
-                )}
-
-                {selected.credentialUrl && (
-                  <div className="pt-4 border-t border-[var(--line)] flex justify-end">
-                    <MagneticButton intensity={0.25}>
-                      <a
-                        href={selected.credentialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-none portfolio-button px-6 py-2.5 text-xs font-semibold"
-                      >
-                        <HiExternalLink size={14} />
-                        <span>Verify Issuing Authority</span>
-                      </a>
-                    </MagneticButton>
-                  </div>
-                )}
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <aside className="portfolio-skills-note portfolio-certs-note">
+          <p className="portfolio-kicker">Learning</p>
+          <p>
+            Credentials are one signal — shipped products are the proof. Browse the
+            work these skills helped build.
+          </p>
+          <div className="portfolio-actions">
+            <Link className="portfolio-button" href="/projects">
+              View projects <span aria-hidden="true">↗</span>
+            </Link>
+            <Link className="portfolio-text-link" href="/skills">
+              Explore skills ↗
+            </Link>
+          </div>
+        </aside>
       </div>
+
+      <dialog
+        className="portfolio-dialog portfolio-cert-dialog"
+        ref={dialog}
+        aria-labelledby="certificate-title"
+        onClose={() => setSelected(null)}
+        data-lenis-prevent
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < left ||
+            event.clientX > right ||
+            event.clientY < top ||
+            event.clientY > bottom
+          ) {
+            event.currentTarget.close();
+          }
+        }}
+      >
+        {selected && (
+          <>
+            <form method="dialog">
+              <button className="portfolio-text-link" type="submit">
+                Close <span aria-hidden="true">×</span>
+              </button>
+            </form>
+
+            <p className="portfolio-kicker">{selected.issuer || "Credential"}</p>
+            <h2 id="certificate-title">{selected.title}</h2>
+            <p className="portfolio-cert-date">{formatDate(selected)}</p>
+
+            {selected.image && (
+              <div className="portfolio-cert-dialog-media">
+                <Image
+                  src={selected.image}
+                  alt={selected.title}
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 720px) 90vw, 650px"
+                />
+              </div>
+            )}
+
+            {selected.credentialId && (
+              <p className="portfolio-cert-id">
+                <span>Credential ID</span>
+                {selected.credentialId}
+              </p>
+            )}
+
+            {selected.skills?.length > 0 && (
+              <ul className="portfolio-tags" aria-label="Topics">
+                {selected.skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            )}
+
+            <div className="portfolio-actions">
+              {selected.credentialUrl && (
+                <a
+                  className="portfolio-button"
+                  href={selected.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Verify credential <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          </>
+        )}
+      </dialog>
     </section>
   );
 }

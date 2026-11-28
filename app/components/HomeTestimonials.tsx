@@ -25,22 +25,41 @@ export default function HomeTestimonials() {
 
   if (!testimonials.length) return null;
 
+  const [featured, ...rest] = testimonials;
+
   return (
-    <section className="portfolio-frame portfolio-section" aria-labelledby="quotes-title">
+    <section className="portfolio-frame portfolio-section" aria-labelledby="quotes-title" data-reveal>
       <div className="portfolio-section-head">
-        <h2 id="quotes-title">Client <em>testimonials.</em></h2>
-        <Link href="/testimonials" className="portfolio-text-link">All testimonials ↗</Link>
+        <h2 id="quotes-title">
+          Client <em>testimonials.</em>
+        </h2>
+        <Link href="/testimonials" className="portfolio-text-link">
+          All testimonials ↗
+        </Link>
       </div>
-      <div className="portfolio-quotes">
-        {testimonials.map(({ _id, name, role, content, rating }) => (
-          <figure key={_id}>
-            <span className="portfolio-rating" role="img" aria-label={`${rating} out of 5 stars`}>
-              {Array.from({ length: 5 }, (_, index) => index < rating ? "★" : "☆").join("")}
-            </span>
-            <blockquote>{content}</blockquote>
-            <figcaption>{name}{role && <span> · {role}</span>}</figcaption>
-          </figure>
-        ))}
+
+      <div className="portfolio-quotes-layout">
+        <figure className="portfolio-quote-featured">
+          <blockquote>“{featured.content}”</blockquote>
+          <figcaption>
+            {featured.name}
+            {featured.role && <span> · {featured.role}</span>}
+          </figcaption>
+        </figure>
+
+        {rest.length > 0 && (
+          <div className="portfolio-quotes portfolio-quotes-side">
+            {rest.map(({ _id, name, role, content }) => (
+              <figure key={_id}>
+                <blockquote>{content}</blockquote>
+                <figcaption>
+                  {name}
+                  {role && <span> · {role}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

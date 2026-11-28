@@ -34,20 +34,43 @@ export async function PUT(
       imageUrl = await uploadImage(imageFile);
     }
 
-    const tagsRaw = formData.get("tags") as string;
+    const tagsRaw = formData.get("tags") as string | null;
+    const title = formData.get("title");
+    const description = formData.get("description");
+    const category = formData.get("category");
+    const liveUrl = formData.get("liveUrl");
+    const githubUrl = formData.get("githubUrl");
+    const status = formData.get("status");
+    const orderRaw = formData.get("order");
 
     const updated = await Project.findByIdAndUpdate(
       id,
       {
-        title: formData.get("title"),
-        description: formData.get("description"),
-        category: formData.get("category"),
+        title: typeof title === "string" && title.length > 0 ? title : existing.title,
+        description:
+          typeof description === "string" ? description : existing.description,
+        category:
+          typeof category === "string" && category.length > 0
+            ? category
+            : existing.category,
         tags: tagsRaw ? JSON.parse(tagsRaw) : existing.tags,
-        liveUrl: normalizeUrl((formData.get("liveUrl") as string) ?? existing.liveUrl),
-        githubUrl: normalizeUrl((formData.get("githubUrl") as string) ?? existing.githubUrl),
+        liveUrl:
+          typeof liveUrl === "string"
+            ? normalizeUrl(liveUrl)
+            : existing.liveUrl,
+        githubUrl:
+          typeof githubUrl === "string"
+            ? normalizeUrl(githubUrl)
+            : existing.githubUrl,
         image: imageUrl,
-        status: formData.get("status") || existing.status,
-        order: Number(formData.get("order")) || existing.order,
+        status:
+          typeof status === "string" && status.length > 0
+            ? status
+            : existing.status,
+        order:
+          typeof orderRaw === "string" && orderRaw.length > 0
+            ? Number(orderRaw)
+            : existing.order,
       },
       { new: true }
     );
