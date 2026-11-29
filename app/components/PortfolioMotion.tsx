@@ -17,7 +17,16 @@ export default function PortfolioMotion({ children }: { children: React.ReactNod
         const lenis = new Lenis({ allowNestedScroll: true });
         const tick = (time: number) => lenis.raf(time * 1000);
         gsap.ticker.add(tick);
+
+        const onMenu = (event: Event) => {
+          const open = Boolean((event as CustomEvent<{ open?: boolean }>).detail?.open);
+          if (open) lenis.stop();
+          else lenis.start();
+        };
+        window.addEventListener("portfolio-menu", onMenu);
+
         return () => {
+          window.removeEventListener("portfolio-menu", onMenu);
           gsap.ticker.remove(tick);
           lenis.destroy();
         };

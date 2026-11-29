@@ -120,7 +120,7 @@
 .portfolio-menu-overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 1000;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 24px;
@@ -131,6 +131,12 @@
   visibility: hidden;
   pointer-events: none;
   transition: opacity .28s ease, visibility .28s ease;
+  /* Keep above sticky header / page stacking contexts when portaled to body */
+  isolation: isolate;
+}
+html.portfolio-menu-open,
+html.portfolio-menu-open body {
+  overflow: hidden !important;
 }
 .portfolio-menu-overlay.is-open {
   opacity: 1;

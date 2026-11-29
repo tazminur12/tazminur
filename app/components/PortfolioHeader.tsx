@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,9 +11,14 @@ export default function PortfolioHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const menuId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const openRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -28,8 +34,15 @@ export default function PortfolioHeader() {
   useEffect(() => {
     if (!open) return;
 
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.classList.add("portfolio-menu-open");
+    window.dispatchEvent(new CustomEvent("portfolio-menu", { detail: { open: true } }));
     closeRef.current?.focus();
 
     const onKey = (event: KeyboardEvent) => {
@@ -38,7 +51,10 @@ export default function PortfolioHeader() {
     window.addEventListener("keydown", onKey);
 
     return () => {
-      document.body.style.overflow = previous;
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+      html.classList.remove("portfolio-menu-open");
+      window.dispatchEvent(new CustomEvent("portfolio-menu", { detail: { open: false } }));
       window.removeEventListener("keydown", onKey);
       openRef.current?.focus();
     };
@@ -59,87 +75,95 @@ export default function PortfolioHeader() {
     </Link>
   ));
 
-  return (
-    <header className={`portfolio-header${scrolled ? " is-scrolled" : ""}`}>
-      <div className="portfolio-frame portfolio-nav">
+  const overlay = (
+    <div
+      id={menuId}
+      className={`portfolio-menu-overlay${open ? " is-open" : ""}`}
+      hidden={!open}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site menu"
+    >
+      <div className="portfolio-frame portfolio-menu-overlay-bar">
         <Link href="/" className="portfolio-brand" onClick={() => setOpen(false)}>
           Tanim<span>.</span>dev
         </Link>
-
-        <nav className="portfolio-nav-links" aria-label="Main">
-          {links}
-        </nav>
-
-        <a
-          className="portfolio-resume"
-          href={resume}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Résumé <span aria-hidden="true">↗</span>
-        </a>
-
         <button
-          ref={openRef}
+          ref={closeRef}
           type="button"
-          className="portfolio-menu-toggle"
-          aria-expanded={open}
-          aria-controls={menuId}
-          onClick={() => setOpen(true)}
+          className="portfolio-menu-close"
+          onClick={() => setOpen(false)}
         >
-          <span className="portfolio-menu-toggle-bars" aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          Menu
+          Close <span aria-hidden="true">×</span>
         </button>
       </div>
 
-      <div
-        id={menuId}
-        className={`portfolio-menu-overlay${open ? " is-open" : ""}`}
-        hidden={!open}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site menu"
-      >
-        <div className="portfolio-frame portfolio-menu-overlay-bar">
+      <nav className="portfolio-frame portfolio-menu-overlay-nav" aria-label="Main">
+        {navigation.map(({ label, href }, index) => (
+          <Link
+            href={href}
+            key={href}
+            className="portfolio-menu-overlay-link"
+            aria-current={isCurrent(href) ? "page" : undefined}
+            style={{ ["--i" as string]: index }}
+            onClick={() => setOpen(false)}
+          >
+            <span className="portfolio-menu-overlay-index">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="portfolio-frame portfolio-menu-overlay-foot">
+        <a className="portfolio-resume" href={resume} target="_blank" rel="noopener noreferrer">
+          View résumé <span aria-hidden="true">↗</span>
+        </a>
+        <p className="portfolio-kicker">Available for freelance & contracts</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <header className={`portfolio-header${scrolled ? " is-scrolled" : ""}`}>
+        <div className="portfolio-frame portfolio-nav">
           <Link href="/" className="portfolio-brand" onClick={() => setOpen(false)}>
             Tanim<span>.</span>dev
           </Link>
-          <button
-            ref={closeRef}
-            type="button"
-            className="portfolio-menu-close"
-            onClick={() => setOpen(false)}
+
+          <nav className="portfolio-nav-links" aria-label="Main">
+            {links}
+          </nav>
+
+          <a
+            className="portfolio-resume"
+            href={resume}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Close <span aria-hidden="true">×</span>
+            Résumé <span aria-hidden="true">↗</span>
+          </a>
+
+          <button
+            ref={openRef}
+            type="button"
+            className="portfolio-menu-toggle"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen(true)}
+          >
+            <span className="portfolio-menu-toggle-bars" aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            Menu
           </button>
         </div>
+      </header>
 
-        <nav className="portfolio-frame portfolio-menu-overlay-nav" aria-label="Main">
-          {navigation.map(({ label, href }, index) => (
-            <Link
-              href={href}
-              key={href}
-              className="portfolio-menu-overlay-link"
-              aria-current={isCurrent(href) ? "page" : undefined}
-              style={{ ["--i" as string]: index }}
-              onClick={() => setOpen(false)}
-            >
-              <span className="portfolio-menu-overlay-index">{String(index + 1).padStart(2, "0")}</span>
-              {label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="portfolio-frame portfolio-menu-overlay-foot">
-          <a className="portfolio-resume" href={resume} target="_blank" rel="noopener noreferrer">
-            View résumé <span aria-hidden="true">↗</span>
-          </a>
-          <p className="portfolio-kicker">Available for freelance & contracts</p>
-        </div>
-      </div>
-    </header>
+      {mounted ? createPortal(overlay, document.body) : null}
+    </>
   );
 }
